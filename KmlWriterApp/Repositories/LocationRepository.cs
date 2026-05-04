@@ -15,10 +15,11 @@ namespace KmlWriterApp.Repositories
             _db = db;
         }
 
-        public async Task<IEnumerable<Location>> GetLocationsAsync()
+        public async Task<IEnumerable<Location>> GetLocationsAsync(DateTime? startDate, DateTime? endDate)
         {
-            var sproc = "up_LocationSelectAll";
-            return await _db.GetDataAsync<Location>(sproc, new { });
+            var sproc = "up_LocationSelectRange";
+
+            return await _db.GetDataAsync<Location>(sproc, new { StartDate = startDate, EndDate = endDate });
         }
     }
 }

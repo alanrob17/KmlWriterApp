@@ -9,14 +9,11 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-// using RecordDB.Repositories;
-// using RecordDB.Services;
-// using RecordDB.Data.Interfaces;
-// using RecordDB.Data;
-// using RecordDB.Services.Output;
 using Microsoft.Extensions.Logging;
 using Serilog;
+using System;
 using System.Data;
+using System.Globalization;
 
 namespace KmlWriterApp
 {
@@ -65,7 +62,35 @@ namespace KmlWriterApp
                 var locationDbService = host.Services.GetRequiredService<LocationDbService>();
                 var kmlService = host.Services.GetRequiredService<KmlService>();
 
-                var locations = await locationDbService.RunDatabaseOperations();
+                // Parse optional command-line start and end dates in 'yyyy-MM-dd' format
+                DateTime? startDate = null;
+                DateTime? endDate = null;
+
+                if (args.Length >= 2)
+                {
+                    if (DateTime.TryParseExact(args[0], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var s)
+                        && DateTime.TryParseExact(args[1], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var e))
+                    {
+                        startDate = s;
+                        endDate = e;
+                    }
+                    else
+                    {
+                        Log.Warning("Invalid date arguments supplied. Expected format: yyyy-MM-dd.");
+                    }
+                }
+
+                var locations = Enumerable.Empty<Location>();
+                if (startDate.HasValue && endDate.HasValue)
+                {
+                    locations = await locationDbService.RunDatabaseOperations(startDate.Value, endDate.Value);
+                }
+                else
+                {
+                    var sDate = DateTime.Parse("2000-01-01");
+                    var eDate = DateTime.Parse("3000-12-31");
+                    locations = await locationDbService.RunDatabaseOperations(sDate, eDate);
+                }
 
                 await kmlService.GenerateKmlFileAsync(locations);
 

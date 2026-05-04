@@ -1,6 +1,7 @@
 ﻿using KmlWriterApp.Models;
 using KmlWriterApp.Repositories;
 using KmlWriterApp.Services.Output;
+using KmlWriterApp.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -18,15 +19,15 @@ namespace KmlWriterApp.Services
             _output = output;
         }
 
-        public async Task<IEnumerable<Location>> RunDatabaseOperations()
+        public async Task<IEnumerable<Location>> RunDatabaseOperations(DateTime? startDate, DateTime? endDate)
         {
-            var locations = await GetAllLocationsAsync();
+            var locations = await GetAllLocationsAsync(startDate, endDate);
             return locations;
         }
 
-        public async Task<IEnumerable<Location>> GetAllLocationsAsync()
+        public async Task<IEnumerable<Location>> GetAllLocationsAsync(DateTime? startDate, DateTime? endDate)
         {
-            return await _repository.GetLocationsAsync();
+            return await _repository.GetLocationsAsync(startDate, endDate);
         }
     }
 }

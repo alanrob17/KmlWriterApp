@@ -7,6 +7,6 @@ namespace KmlWriterApp.Repositories
 {
     public interface ILocationRepository
     {
-        Task<IEnumerable<Location>> GetLocationsAsync();
+        Task<IEnumerable<Location>> GetLocationsAsync(DateTime? startDate, DateTime? endDate);
     }
 }
