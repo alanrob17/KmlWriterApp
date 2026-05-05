@@ -87,12 +87,12 @@ namespace KmlWriterApp
                 }
                 else
                 {
-                    var sDate = DateTime.Parse("2000-01-01");
-                    var eDate = DateTime.Parse("3000-12-31");
-                    locations = await locationDbService.RunDatabaseOperations(sDate, eDate);
+                    startDate = DateTime.Parse("2000-01-01");
+                    endDate = DateTime.Parse("3000-12-31");
+                    locations = await locationDbService.RunDatabaseOperations(startDate.Value, endDate.Value);
                 }
 
-                await kmlService.GenerateKmlFileAsync(locations);
+                await kmlService.GenerateKmlFileAsync(locations, startDate.Value, endDate.Value);
 
                 Log.Information("Process completed successfully");
             }
